@@ -1,5 +1,5 @@
 build/
 .gradle/
-libs/*.jar
+libs/**/*.jar
 .idea/
 run/
