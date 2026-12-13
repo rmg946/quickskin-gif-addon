@@ -1,6 +1,6 @@
 # Quick Skin GIF (addon)
 
-Import an animated GIF as a skin from Quick Skin's own menu. Fabric 26.3 down to 1.21.11 (Java 25, or 21 for 1.21.11), Quick Skin installed.
+Import an animated GIF as a skin from Quick Skin's own menu. Fabric 26.3 down to 1.21.11 (built with Java 25; the 1.21.11 jar targets Java 21), Quick Skin installed.
 
 ## Use
 - Skin menu: the import dialog lists `.gif` files, and you can drop a `.gif` onto the menu.
@@ -27,7 +27,7 @@ gradle build -Pmc=26.2
 # every version, one after the other:
 for v in 26.3 26.2 26.1.2 26.1.1 26.1 1.21.11; do gradle build -Pmc=$v || break; done
 ```
-Jars land in `build/libs/quickskin-gif-<version>-<addon version>.jar`. Use `gradle wrapper` once if you want `./gradlew`.
+Run Gradle with Java 25 (Loom needs it) for every version, 1.21.11 included. Jars land in `build/libs/quickskin-gif-<version>-<addon version>.jar`. Use `gradle wrapper` once if you want `./gradlew`.
 
 What differs between versions is kept small: `build.gradle` holds the pins (loader, Fabric API, Java, remap), `src/net-old` and
 `src/net-new` hold the two names of Fabric's packet registry, and the dialog mixin copes with both of Quick Skin's file dialogs.

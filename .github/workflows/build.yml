@@ -16,19 +16,21 @@ jobs:
       fail-fast: false # one version failing must not hide the others
       matrix:
         include:
-          - { mc: "26.3",    java: 25 }
-          - { mc: "26.2",    java: 25 }
-          - { mc: "26.1.2",  java: 25 }
-          - { mc: "26.1.1",  java: 25 }
-          - { mc: "26.1",    java: 25 }
-          - { mc: "1.21.11", java: 21 }
+          - { mc: "26.3" }
+          - { mc: "26.2" }
+          - { mc: "26.1.2" }
+          - { mc: "26.1.1" }
+          - { mc: "26.1" }
+          - { mc: "1.21.11" }
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ matrix.java }}
+          # Loom 1.20 is built for Java 25, so Gradle needs it for every version.
+          # The 1.21.11 jar is still compiled for Java 21 (options.release in build.gradle).
+          java-version: 25
 
       # The addon compiles against Quick Skin's classes: fetch its Fabric jar for this version from Modrinth.
       - name: Download Quick Skin (Fabric, ${{ matrix.mc }})
