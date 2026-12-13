@@ -1,0 +1,52 @@
+// One source tree, one jar per Minecraft version:  gradle build -Pmc=26.2   (default 26.3)
+// Pins copied from Quick Skin's own gradle.properties. 26.4 is left out: its texture API differs.
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2' apply false       // 26.1 and newer, not obfuscated
+    id 'net.fabricmc.fabric-loom-remap' version '1.20.2' apply false // 1.21.11 and older, obfuscated
+}
+
+def targets = [
+    '1.21.11': [loader: '0.18.4', api: '0.141.3+1.21.11', java: 21, remap: true],
+    '26.1'   : [loader: '0.19.3', api: '0.145.1+26.1',    java: 25, remap: false],
+    '26.1.1' : [loader: '0.19.3', api: '0.145.4+26.1.1',  java: 25, remap: false],
+    '26.1.2' : [loader: '0.19.3', api: '0.151.0+26.1.2',  java: 25, remap: false],
+    '26.2'   : [loader: '0.19.3', api: '0.152.2+26.2',    java: 25, remap: false],
+    '26.3'   : [loader: '0.19.5', api: '0.160.6+26.3',    java: 25, remap: false],
+]
+def mc = (findProperty('mc') ?: '26.3').toString()
+def t = targets[mc]
+if (t == null) throw new GradleException("Unknown -Pmc=$mc, use one of ${targets.keySet()}")
+
+apply plugin: t.remap ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
+
+version = '0.2.0'
+base { archivesName = "quickskin-gif-$mc" }
+
+sourceSets.main.java.srcDir(mc == '1.21.11' ? 'src/net-old/java' : 'src/net-new/java') // PayloadTypeRegistry names
+
+dependencies {
+    minecraft "com.mojang:minecraft:$mc"
+    // Quick Skin's classes to compile against: its jar for this version in libs/<mc>/ (not bundled).
+    if (t.remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${t.loader}"
+        modImplementation "net.fabricmc.fabric-api:fabric-api:${t.api}"
+        modCompileOnly fileTree(dir: "libs/$mc", include: '*.jar') // Loom remaps it to the dev names
+    } else {
+        implementation "net.fabricmc:fabric-loader:${t.loader}"
+        implementation "net.fabricmc.fabric-api:fabric-api:${t.api}"
+        compileOnly fileTree(dir: "libs/$mc", include: '*.jar')
+    }
+}
+
+java { sourceCompatibility = JavaVersion.toVersion(t.java); targetCompatibility = JavaVersion.toVersion(t.java) }
+tasks.withType(JavaCompile).configureEach { options.release = t.java }
+
+processResources {
+    def values = [version: project.version, minecraft: mc, java: t.java, loader: t.loader]
+    inputs.properties(values)
+    filesMatching('fabric.mod.json') { expand(values) }
+}
+
+// The self-checks are plain main() programs in checks/, run by CI with javac + java: Gradle has no JUnit tests.
+tasks.withType(Test).configureEach { enabled = false }

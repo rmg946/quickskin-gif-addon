@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "quickskin_gif",
+  "version": "${version}",
+  "name": "Quick Skin GIF",
+  "description": "Addon for Quick Skin: use an animated GIF as your skin. Install it on the server too and every player with the addon sees the animation.",
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.quickskin.gif.GifSkinMod"
+    ],
+    "client": [
+      "dev.quickskin.gif.GifSkinClient"
+    ]
+  },
+  "mixins": [
+    "quickskin_gif.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "minecraft": "=${minecraft}",
+    "java": ">=${java}",
+    "fabric-api": "*",
+    "quickskin": "*"
+  }
+}
