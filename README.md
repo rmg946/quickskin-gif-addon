@@ -35,3 +35,5 @@ What differs between versions is kept small: `build.gradle` holds the pins (load
 
 CI: `.github/workflows/build.yml` builds all six versions in parallel (each downloads its Quick Skin jar from Modrinth) and uploads one artifact per version.
 Self-checks (decoder and packet chunking): `javac -d out src/main/java/dev/quickskin/gif/GifFrames.java src/main/java/dev/quickskin/gif/GifTransfer.java checks/dev/quickskin/gif/*.java && java -ea -cp out dev.quickskin.gif.GifFramesCheck && java -ea -cp out dev.quickskin.gif.GifTransferCheck`
+
+fully vibe coded
